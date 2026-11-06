@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Variáveis de ambiente (senhas e endereços de banco) — nunca vão para o GitHub
+.env
+.env.local
+.env.*.local
+.vercel
+
+# Pasta antiga do banco/arquivos locais (não é mais usada)
+data/
+
+# Arquivos temporários de verificação e cópias de segurança
+.verificacao/
+backup-*.zip
+
+npm-debug.log*
+.DS_Store
+
+# Configurações locais do Claude Code
+.claude/settings.local.json

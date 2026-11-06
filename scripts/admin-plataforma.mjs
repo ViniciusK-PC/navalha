@@ -1,0 +1,36 @@
+// Torna uma conta existente administradora da plataforma (acesso a /plataforma).
+// Uso: node scripts/admin-plataforma.mjs email@exemplo.com
+// Usa o banco configurado em DATABASE_URL (arquivo .env.local).
+import postgres from "postgres";
+
+for (const file of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(file);
+  } catch {}
+}
+
+const email = (process.argv[2] ?? "").trim().toLowerCase();
+if (!email.includes("@")) {
+  console.error("Informe o e-mail da conta: node scripts/admin-plataforma.mjs email@exemplo.com");
+  process.exit(1);
+}
+const url = process.env.DATABASE_URL_DIRETA || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+if (!url) {
+  console.error("DATABASE_URL não está configurada (arquivo .env.local). Veja o README.");
+  process.exit(1);
+}
+
+const isLocalHost = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
+const sql = postgres(url, { max: 1, prepare: false, ssl: isLocalHost || /[?&]sslmode=/.test(url) ? undefined : "require" });
+try {
+  const found = await sql`select id from users where email = ${email}`;
+  if (!found.length) {
+    console.error(`Nenhuma conta com o e-mail ${email}. Crie a conta em /cadastro primeiro.`);
+    process.exitCode = 1;
+  } else {
+    await sql`insert into platform_admins (user_id) values (${found[0].id}) on conflict do nothing`;
+    console.log(`Pronto! ${email} agora acessa o painel da plataforma em /plataforma.`);
+  }
+} finally {
+  await sql.end();
+}
