@@ -27,7 +27,7 @@ O Navalha usa **Postgres de verdade** (não existe banco embutido). Você precis
 
 Use um banco **só para testes** no computador — não o de produção.
 
-Os e-mails não são enviados de verdade ainda: veja em http://localhost:3000/dev/emails.
+No computador os e-mails não saem de verdade (a menos que você preencha `RESEND_API_KEY`): veja em http://localhost:3000/dev/emails.
 Para ver o sistema cheio de informações, depois de criar sua barbearia clique em **Explorar com dados de demonstração** (no Início ou em Configurações › Dados e privacidade). Dá para remover tudo com um clique.
 
 ## Endereços
@@ -51,9 +51,9 @@ Para ver o sistema cheio de informações, depois de criar sua barbearia clique 
 
 Quem não está logado é levado ao `/entrar` e volta para o endereço que tentou abrir.
 
-## Como liberar o acesso (enquanto não há provedor de e-mail)
+## Como liberar o acesso (enquanto o Resend não estiver configurado)
 
-Hoje o e-mail de confirmação não é enviado de verdade. Para uma conta poder entrar, rode no seu computador (com a `DATABASE_URL` de produção no `.env.local`):
+Sem `RESEND_API_KEY` o e-mail de confirmação não é enviado de verdade. Para uma conta poder entrar, rode no seu computador (com a `DATABASE_URL` de produção no `.env.local`):
 
 ```bash
 node scripts/confirmar-email.mjs email-da-pessoa@exemplo.com      # acesso padrão
@@ -78,7 +78,7 @@ insert into platform_admins (user_id) select id from users where email = 'seu-em
    - `APP_SECRET` — texto aleatório longo (assina os links de agendamento e avaliação). **Não troque depois**, senão os links já enviados deixam de valer.
 4. A cada publicação a Vercel roda `npm run vercel-build`, que atualiza as tabelas do banco e depois monta o site.
 5. Fotos e logos já ficam no próprio Postgres (nada de disco local). Cada imagem pode ter até 4 MB.
-6. **Ainda falta para valer de verdade:** um provedor de e-mail (Resend/SMTP) que envie o que está na tabela `email_outbox` (veja `src/api/lib/email/send.ts`).
+6. **E-mails (Resend):** crie uma conta em [resend.com](https://resend.com), gere uma chave em *API Keys* e cadastre na Vercel `RESEND_API_KEY`. Para enviar a qualquer pessoa, verifique um domínio seu no Resend (*Domains*) e cadastre também `EMAIL_FROM`, ex.: `Navalha <ola@seudominio.com.br>`. Sem domínio, o Resend só entrega para o e-mail dono da conta (serve para testar). Depois de mudar variáveis, faça um novo deploy. Cada e-mail continua registrado na tabela `email_outbox` (coluna `sent_at` preenchida quando o Resend aceitou).
 
 Se um dia quiser publicar a API separada das telas, defina `API_URL` no projeto das telas apontando para ela — veja [docs/API.md](docs/API.md).
 
