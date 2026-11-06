@@ -14,7 +14,9 @@ if (!email.includes("@")) {
   console.error("Informe o e-mail da conta: node scripts/admin-plataforma.mjs email@exemplo.com");
   process.exit(1);
 }
-const url = process.env.DATABASE_URL_DIRETA || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+const rawUrl = process.env.DATABASE_URL_DIRETA || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+// O Neon entrega `&channel_binding=require`, que o driver não entende: removemos (a conexão segue criptografada).
+const url = rawUrl?.replace(/([?&])channel_binding=[^&]*(&|$)/, (_m, sep, next) => (next ? sep : ""));
 if (!url) {
   console.error("DATABASE_URL não está configurada (arquivo .env.local). Veja o README.");
   process.exit(1);

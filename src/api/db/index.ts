@@ -13,13 +13,22 @@ import * as schema from "@/api/db/schema";
  *   Com 1, consultas feitas fora de uma transação esperam a transação terminar.
  */
 
+/**
+ * O Neon costuma entregar o endereço com `&channel_binding=require`, que o driver (postgres-js) não entende
+ * e repassaria ao servidor como parâmetro inválido. A conexão continua criptografada (sslmode=require).
+ */
+function withoutChannelBinding(url: string): string {
+  return url.replace(/([?&])channel_binding=[^&]*(&|$)/, (_match, separator: string, next: string) => (next ? separator : ""));
+}
+
 function connect() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) {
     throw new Error(
       "DATABASE_URL não está configurada. Crie um banco Postgres (Neon ou Supabase) e coloque o endereço no arquivo .env.local — veja o README.",
     );
   }
+  const url = withoutChannelBinding(rawUrl);
   const isLocalHost = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
   const client = postgres(url, {
     max: Number(process.env.DATABASE_POOL_MAX) || (process.env.VERCEL ? 3 : 10),

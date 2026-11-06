@@ -12,7 +12,9 @@ for (const file of [".env.local", ".env"]) {
 }
 
 // DATABASE_URL_DIRETA (conexão direta, sem pool) é a melhor para migrações; se não houver, usa DATABASE_URL.
-const url = process.env.DATABASE_URL_DIRETA || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+const rawUrl = process.env.DATABASE_URL_DIRETA || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+// O Neon entrega `&channel_binding=require`, que o driver não entende: removemos (a conexão segue criptografada).
+const url = rawUrl?.replace(/([?&])channel_binding=[^&]*(&|$)/, (_m, sep, next) => (next ? sep : ""));
 if (!url) {
   console.error(
     "DATABASE_URL não está configurada.\nCrie um banco Postgres (Neon ou Supabase) e coloque o endereço no arquivo .env.local (veja o README).",
