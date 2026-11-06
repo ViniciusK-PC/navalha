@@ -1,4 +1,4 @@
-// Torna uma conta existente administradora da plataforma (acesso a /plataforma).
+// Torna uma conta existente administradora da plataforma (acesso a /plataforma) e confirma o e-mail dela.
 // Uso: node scripts/admin-plataforma.mjs email@exemplo.com
 // Usa o banco configurado em DATABASE_URL (arquivo .env.local).
 import postgres from "postgres";
@@ -31,7 +31,9 @@ try {
     process.exitCode = 1;
   } else {
     await sql`insert into platform_admins (user_id) values (${found[0].id}) on conflict do nothing`;
-    console.log(`Pronto! ${email} agora acessa o painel da plataforma em /plataforma.`);
+    // Enquanto não há provedor de e-mail, o administrador também fica com o e-mail confirmado para poder entrar.
+    await sql`update users set email_verified_at = now() where id = ${found[0].id} and email_verified_at is null`;
+    console.log(`Pronto! ${email} agora acessa o painel da plataforma em /plataforma (e-mail já confirmado).`);
   }
 } finally {
   await sql.end();

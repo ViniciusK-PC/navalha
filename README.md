@@ -42,20 +42,29 @@ Para ver o sistema cheio de informações, depois de criar sua barbearia clique 
 | `/plataforma` | Painel do dono do Navalha (todas as barbearias) |
 | `/api/v1` | A API (lista de tudo que ela oferece); `/api/v1/saude` confere se está no ar |
 
-## Primeiro administrador da plataforma
+## Links de acesso (produção)
 
-O painel `/plataforma` só abre para contas cadastradas na tabela `platform_admins`. Crie sua conta em `/cadastro` e rode (com a `DATABASE_URL` no `.env.local`):
+| Para quem | Link |
+| --- | --- |
+| **Administração da plataforma** (dono do Navalha: todas as barbearias, planos, pedidos) | https://navalha-puce-tau.vercel.app/plataforma |
+| **Acesso padrão** (donos, recepção e barbeiros das barbearias) | https://navalha-puce-tau.vercel.app/entrar (cadastro novo: `/cadastro`) |
+
+Quem não está logado é levado ao `/entrar` e volta para o endereço que tentou abrir.
+
+## Como liberar o acesso (enquanto não há provedor de e-mail)
+
+Hoje o e-mail de confirmação não é enviado de verdade. Para uma conta poder entrar, rode no seu computador (com a `DATABASE_URL` de produção no `.env.local`):
 
 ```bash
-node scripts/admin-plataforma.mjs seu-email@exemplo.com
+node scripts/confirmar-email.mjs email-da-pessoa@exemplo.com      # acesso padrão
+node scripts/admin-plataforma.mjs seu-email@exemplo.com           # administração da plataforma (já confirma o e-mail)
 ```
 
-Ou, no editor SQL do banco:
+A pessoa precisa ter se cadastrado antes em `/cadastro`. Ou, no editor SQL do banco:
 
 ```sql
-insert into platform_admins (user_id)
-select id from users where email = 'seu-email@exemplo.com'
-on conflict do nothing;
+update users set email_verified_at = now() where email = 'email@exemplo.com';
+insert into platform_admins (user_id) select id from users where email = 'seu-email@exemplo.com' on conflict do nothing;  -- só para administração
 ```
 
 ## Colocar no ar (Vercel)
