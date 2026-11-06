@@ -34,7 +34,10 @@ try {
   await migrate(drizzle({ client }), { migrationsFolder: path.join(process.cwd(), "drizzle") });
   console.log("Banco de dados em dia.");
 } catch (error) {
+  const cause = error?.cause;
   console.error("Não foi possível atualizar o banco:", error?.message ?? error);
+  if (cause) console.error("Motivo:", cause.message ?? cause, cause.code ? `(código ${cause.code})` : "");
+  console.error(`Servidor: ${new URL(url).host} | usuário: ${new URL(url).username || "(vazio)"}`);
   process.exitCode = 1;
 } finally {
   await client.end();
