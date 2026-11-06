@@ -34,7 +34,8 @@ function connect() {
     max: Number(process.env.DATABASE_POOL_MAX) || (process.env.VERCEL ? 3 : 10),
     // Compatível com pools de conexão em modo "transaction" (Neon/Supabase pooler).
     prepare: false,
-    ssl: isLocalHost || /[?&]sslmode=/.test(url) ? undefined : "require",
+    // Bancos na nuvem (Neon, Supabase) exigem conexão criptografada; o driver não lê o sslmode do endereço.
+    ssl: isLocalHost || /[?&]sslmode=disable/.test(url) ? undefined : "require",
     idle_timeout: 20,
     connect_timeout: 15,
   });

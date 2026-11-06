@@ -23,7 +23,7 @@ if (!url) {
 }
 
 const isLocalHost = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
-const sql = postgres(url, { max: 1, prepare: false, ssl: isLocalHost || /[?&]sslmode=/.test(url) ? undefined : "require" });
+const sql = postgres(url, { max: 1, prepare: false, ssl: isLocalHost || /[?&]sslmode=disable/.test(url) ? undefined : "require" });
 try {
   const found = await sql`select id from users where email = ${email}`;
   if (!found.length) {

@@ -26,7 +26,7 @@ const isLocalHost = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
 const client = postgres(url, {
   max: 1,
   prepare: false,
-  ssl: isLocalHost || /[?&]sslmode=/.test(url) ? undefined : "require",
+  ssl: isLocalHost || /[?&]sslmode=disable/.test(url) ? undefined : "require",
   onnotice: () => {},
 });
 
